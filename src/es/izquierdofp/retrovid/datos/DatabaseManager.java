@@ -86,8 +86,7 @@ public class DatabaseManager {
             carpeta.mkdirs();
         }
 
-        try (Connection con = getConnection();
-                Statement st = con.createStatement()) {
+        try (Connection con = getConnection(); Statement st = con.createStatement()) {
             st.execute(SQL_FORMATO);
             st.execute(SQL_GENERO);
             st.execute(SQL_SOCIO);
