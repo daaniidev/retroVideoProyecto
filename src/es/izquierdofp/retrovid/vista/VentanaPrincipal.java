@@ -17,6 +17,9 @@ public class VentanaPrincipal extends javax.swing.JFrame {
      */
     public VentanaPrincipal() {
         initComponents();
+        TabbedPanePrincipal.addTab("Películas", new PanelPeliculas());
+        TabbedPanePrincipal.addTab("Socios", new PanelSocios());
+        TabbedPanePrincipal.addTab("Alquileres", new PanelAlquileres());
     }
 
     /**
