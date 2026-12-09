@@ -4,6 +4,11 @@
  */
 package es.izquierdofp.retrovid.vista;
 
+import es.izquierdofp.retrovid.datos.FormatoDAO;
+import es.izquierdofp.retrovid.datos.GeneroDAO;
+import es.izquierdofp.retrovid.modelo.Formato;
+import es.izquierdofp.retrovid.modelo.Genero;
+import java.util.List;
 /**
  *
  * @author shrek
@@ -12,13 +17,32 @@ public class DialogoPelicula extends javax.swing.JDialog {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(DialogoPelicula.class.getName());
     private String rutaCaratula;
+    private List<Formato> formatos;
+    private List<Genero> generos;
     /**
      * Creates new form DialogoPelicula
      */
     public DialogoPelicula(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        cargarCatalogos();
     }
+    private void cargarCatalogos() {
+
+    formatos = new FormatoDAO().listar();
+    generos = new GeneroDAO().listar();
+
+    cmbFormato.removeAllItems();
+    cmbGenero.removeAllItems();
+
+    for (Formato formato : formatos) {
+        cmbFormato.addItem(formato.getNombre());
+    }
+
+    for (Genero genero : generos) {
+        cmbGenero.addItem(genero.getNombre());
+    }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
