@@ -11,7 +11,7 @@ package es.izquierdofp.retrovid.vista;
 public class DialogoPelicula extends javax.swing.JDialog {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(DialogoPelicula.class.getName());
-
+    private String rutaCaratula;
     /**
      * Creates new form DialogoPelicula
      */
@@ -29,21 +29,222 @@ public class DialogoPelicula extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        jLabel5 = new javax.swing.JLabel();
+        jLabel6 = new javax.swing.JLabel();
+        txtTitulo = new javax.swing.JTextField();
+        txtDirector = new javax.swing.JTextField();
+        spnAnio = new javax.swing.JSpinner();
+        cmbFormato = new javax.swing.JComboBox<>();
+        cmbGenero = new javax.swing.JComboBox<>();
+        spnCopias = new javax.swing.JSpinner();
+        lblCaratula = new javax.swing.JLabel();
+        btnElegirImagen = new javax.swing.JButton();
+        btnCancelar = new javax.swing.JButton();
+        btnGuardar = new javax.swing.JButton();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("Pelicula");
+        setModal(true);
+
+        jLabel1.setText("Título:");
+
+        jLabel2.setText("Director:");
+
+        jLabel3.setText("Año:");
+
+        jLabel4.setText("Formato:");
+
+        jLabel5.setText("Género:");
+
+        jLabel6.setText("Copias:");
+
+        spnAnio.setModel(new javax.swing.SpinnerNumberModel(2000, 1950, 2010, 1));
+
+        cmbFormato.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+        cmbGenero.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+        spnCopias.setModel(new javax.swing.SpinnerNumberModel(1, 0, null, 1));
+
+        lblCaratula.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblCaratula.setText("Sin carátula");
+
+        btnElegirImagen.setText("Elegir imagen");
+        btnElegirImagen.addActionListener(this::btnElegirImagenActionPerformed);
+
+        btnCancelar.setText("Cancelar");
+        btnCancelar.addActionListener(this::btnCancelarActionPerformed);
+
+        btnGuardar.setText("Guardar");
+        btnGuardar.addActionListener(this::btnGuardarActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(btnGuardar)
+                        .addGap(18, 18, 18)
+                        .addComponent(btnCancelar))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(jLabel1)
+                                .addGap(18, 18, 18)
+                                .addComponent(txtTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 220, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(jLabel2)
+                                .addGap(18, 18, 18)
+                                .addComponent(txtDirector))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(jLabel3)
+                                .addGap(18, 18, 18)
+                                .addComponent(spnAnio))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(jLabel4)
+                                .addGap(18, 18, 18)
+                                .addComponent(cmbFormato, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(jLabel5)
+                                .addGap(18, 18, 18)
+                                .addComponent(cmbGenero, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(jLabel6)
+                                .addGap(18, 18, 18)
+                                .addComponent(spnCopias)))
+                        .addGap(36, 36, 36)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(lblCaratula, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btnElegirImagen, javax.swing.GroupLayout.DEFAULT_SIZE, 281, Short.MAX_VALUE))))
+                .addContainerGap(34, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(75, 75, 75)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel1)
+                            .addComponent(txtTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel2)
+                            .addComponent(txtDirector, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(10, 10, 10)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel3)
+                            .addComponent(spnAnio, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel4)
+                            .addComponent(cmbFormato, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addGap(88, 88, 88)
+                        .addComponent(lblCaratula, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGap(10, 10, 10)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel5)
+                    .addComponent(cmbGenero, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnElegirImagen))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel6)
+                    .addComponent(spnCopias, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnCancelar)
+                    .addComponent(btnGuardar))
+                .addContainerGap(130, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnElegirImagenActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnElegirImagenActionPerformed
+       javax.swing.JFileChooser selector = new javax.swing.JFileChooser();
+
+selector.setDialogTitle("Elegir carátula");
+
+selector.setFileFilter(
+    new javax.swing.filechooser.FileNameExtensionFilter(
+        "Imágenes", "jpg", "jpeg", "png"
+    )
+);
+
+selector.setAcceptAllFileFilterUsed(false);
+
+if (selector.showOpenDialog(this) == javax.swing.JFileChooser.APPROVE_OPTION) {
+
+    String ruta = selector.getSelectedFile().getAbsolutePath();
+
+    javax.swing.ImageIcon imagen = new javax.swing.ImageIcon(ruta);
+
+    if (imagen.getIconWidth() <= 0 || imagen.getIconHeight() <= 0) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Imagen no válida");
+        return;
+    }
+
+    double escala = Math.min(
+        (double) lblCaratula.getWidth() / imagen.getIconWidth(),
+        (double) lblCaratula.getHeight() / imagen.getIconHeight()
+    );
+
+    java.awt.Image imagenEscalada = imagen.getImage().getScaledInstance(
+        Math.max(1, (int) (imagen.getIconWidth() * escala)),
+        Math.max(1, (int) (imagen.getIconHeight() * escala)),
+        java.awt.Image.SCALE_SMOOTH
+    );
+
+    lblCaratula.setText("");
+    lblCaratula.setIcon(new javax.swing.ImageIcon(imagenEscalada));
+
+    rutaCaratula = ruta;
+}
+    }//GEN-LAST:event_btnElegirImagenActionPerformed
+
+    private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
+       dispose();
+    }//GEN-LAST:event_btnCancelarActionPerformed
+
+    private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
+        if (txtTitulo.getText().trim().isEmpty()) {
+    javax.swing.JOptionPane.showMessageDialog(
+        this, "Debes introducir el título de la película"
+    );
+    txtTitulo.requestFocus();
+    return;
+}
+
+if (txtDirector.getText().trim().isEmpty()) {
+    javax.swing.JOptionPane.showMessageDialog(
+        this, "Debes introducir el director de la película"
+    );
+    txtDirector.requestFocus();
+    return;
+}
+
+if (cmbFormato.getSelectedIndex() == -1) {
+    javax.swing.JOptionPane.showMessageDialog(
+        this, "Debes seleccionar un formato"
+    );
+    return;
+}
+
+if (cmbGenero.getSelectedIndex() == -1) {
+    javax.swing.JOptionPane.showMessageDialog(
+        this, "Debes seleccionar un género"
+    );
+    return;
+}
+    }//GEN-LAST:event_btnGuardarActionPerformed
 
     /**
      * @param args the command line arguments
@@ -83,5 +284,21 @@ public class DialogoPelicula extends javax.swing.JDialog {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnCancelar;
+    private javax.swing.JButton btnElegirImagen;
+    private javax.swing.JButton btnGuardar;
+    private javax.swing.JComboBox<String> cmbFormato;
+    private javax.swing.JComboBox<String> cmbGenero;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel lblCaratula;
+    private javax.swing.JSpinner spnAnio;
+    private javax.swing.JSpinner spnCopias;
+    private javax.swing.JTextField txtDirector;
+    private javax.swing.JTextField txtTitulo;
     // End of variables declaration//GEN-END:variables
 }
