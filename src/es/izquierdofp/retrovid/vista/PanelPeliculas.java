@@ -4,6 +4,7 @@
  */
 package es.izquierdofp.retrovid.vista;
 
+import es.izquierdofp.retrovid.vista.tablas.PeliculaTableModel;
 /**
  *
  * @author DAM2
@@ -13,8 +14,14 @@ public class PanelPeliculas extends javax.swing.JPanel {
     /**
      * Creates new form PanelPeliculas
      */
+    
+    private PeliculaTableModel modeloPeliculas;
+    
     public PanelPeliculas() {
         initComponents();
+        modeloPeliculas = new PeliculaTableModel();
+        tablaPeliculas.setModel(modeloPeliculas);
+        tablaPeliculas.setAutoCreateRowSorter(true);
     }
 
     /**
