@@ -262,31 +262,43 @@ actualizarTodo();
     }//GEN-LAST:event_jMenuItem3ActionPerformed
 
     private void jMenuItem4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem4ActionPerformed
-             if (TabbedPanePrincipal.getSelectedComponent()
-        instanceof PanelPeliculas panel) {
+            if (TabbedPanePrincipal.getSelectedComponent()
+            instanceof PanelPeliculas panel) {
 
-    panel.editarPelicula();
+        panel.editarPelicula();
 
-} else if (TabbedPanePrincipal.getSelectedComponent()
-        instanceof PanelSocios panel) {
+    } else if (TabbedPanePrincipal.getSelectedComponent()
+            instanceof PanelSocios panel) {
 
-    panel.editarSocio();
-}
-actualizarTodo();
+        panel.editarSocio();
+
+    } else if (TabbedPanePrincipal.getSelectedComponent()
+            instanceof PanelAlquileres panel) {
+
+        panel.editarAlquiler();
+    }
+
+    actualizarTodo();
     }//GEN-LAST:event_jMenuItem4ActionPerformed
 
     private void jMenuItem5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem5ActionPerformed
        if (TabbedPanePrincipal.getSelectedComponent()
-        instanceof PanelPeliculas panel) {
+            instanceof PanelPeliculas panel) {
 
-    panel.eliminarPelicula();
+        panel.eliminarPelicula();
 
-} else if (TabbedPanePrincipal.getSelectedComponent()
-        instanceof PanelSocios panel) {
+    } else if (TabbedPanePrincipal.getSelectedComponent()
+            instanceof PanelSocios panel) {
 
-    panel.eliminarSocio();
-}
-       actualizarTodo();
+        panel.eliminarSocio();
+
+    } else if (TabbedPanePrincipal.getSelectedComponent()
+            instanceof PanelAlquileres panel) {
+
+        panel.eliminarAlquiler();
+    }
+
+    actualizarTodo();
     }//GEN-LAST:event_jMenuItem5ActionPerformed
 
     private void jMenuItem6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem6ActionPerformed

@@ -15,6 +15,10 @@ import es.izquierdofp.retrovid.modelo.Pelicula;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import es.izquierdofp.retrovid.vista.tablas.AlquilerRenderer;
+import javax.swing.JPopupMenu;
+import javax.swing.JMenuItem;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 /**
  *
  * @author DAM2
@@ -35,6 +39,158 @@ public class PanelAlquileres extends javax.swing.JPanel {
     tablaAlquileres.setDefaultRenderer(
         Object.class, new AlquilerRenderer()
     );
+
+    configurarMenuContextual();
+}
+    
+    public void editarAlquiler() {
+
+    int fila = tablaAlquileres.getSelectedRow();
+
+    if (fila == -1) {
+        JOptionPane.showMessageDialog(
+            this, "Debes seleccionar un alquiler"
+        );
+        return;
+    }
+
+    Alquiler alquiler = modeloAlquileres.getAlquiler(
+        tablaAlquileres.convertRowIndexToModel(fila)
+    );
+
+    if (alquiler.getFechaDevolucion() != null) {
+        JOptionPane.showMessageDialog(
+            this, "El alquiler ya está devuelto"
+        );
+        return;
+    }
+
+    String fecha = JOptionPane.showInputDialog(
+        this,
+        "Nueva fecha prevista (AAAA-MM-DD):",
+        alquiler.getFechaPrevista()
+    );
+
+    if (fecha == null) {
+        return;
+    }
+
+    try {
+        LocalDate prevista = LocalDate.parse(fecha.trim());
+
+        if (prevista.isBefore(
+                LocalDate.parse(alquiler.getFechaAlquiler()))) {
+
+            JOptionPane.showMessageDialog(
+                this, "La fecha prevista no es válida"
+            );
+            return;
+        }
+
+        alquiler.setFechaPrevista(prevista.toString());
+
+        if (new AlquilerDAO().actualizar(alquiler)) {
+            actualizarVentana();
+        } else {
+            recargar();
+            JOptionPane.showMessageDialog(
+                this, "No se ha podido modificar el alquiler"
+            );
+        }
+
+    } catch (java.time.format.DateTimeParseException e) {
+        JOptionPane.showMessageDialog(
+            this, "Introduce una fecha válida en formato AAAA-MM-DD"
+        );
+    }
+}
+    
+    public void eliminarAlquiler() {
+
+    int fila = tablaAlquileres.getSelectedRow();
+
+    if (fila == -1) {
+        JOptionPane.showMessageDialog(
+            this, "Debes seleccionar un alquiler"
+        );
+        return;
+    }
+
+    Alquiler alquiler = modeloAlquileres.getAlquiler(
+        tablaAlquileres.convertRowIndexToModel(fila)
+    );
+
+    int respuesta = JOptionPane.showConfirmDialog(
+        this,
+        "¿Quieres eliminar el alquiler seleccionado?",
+        "Confirmar eliminación",
+        JOptionPane.YES_NO_OPTION
+    );
+
+    if (respuesta == JOptionPane.YES_OPTION) {
+
+        if (new AlquilerDAO().eliminar(alquiler.getId())) {
+            actualizarVentana();
+        } else {
+            JOptionPane.showMessageDialog(
+                this, "No se ha podido eliminar el alquiler"
+            );
+        }
+    }
+}
+
+private void actualizarVentana() {
+
+    if (javax.swing.SwingUtilities.getWindowAncestor(this)
+            instanceof VentanaPrincipal ventana) {
+
+        ventana.actualizarTodo();
+
+    } else {
+        recargar();
+    }
+}
+
+private void configurarMenuContextual() {
+
+    JPopupMenu menu = new JPopupMenu();
+
+    JMenuItem editar = new JMenuItem("Editar");
+    JMenuItem eliminar = new JMenuItem("Eliminar");
+
+    editar.addActionListener(e -> editarAlquiler());
+    eliminar.addActionListener(e -> eliminarAlquiler());
+
+    menu.add(editar);
+    menu.add(eliminar);
+
+    tablaAlquileres.addMouseListener(new MouseAdapter() {
+
+        private void mostrarMenu(MouseEvent e) {
+
+            if (e.isPopupTrigger()) {
+
+                int fila = tablaAlquileres.rowAtPoint(e.getPoint());
+
+                if (fila >= 0) {
+
+                    tablaAlquileres.setRowSelectionInterval(fila, fila);
+
+                    menu.show(tablaAlquileres, e.getX(), e.getY());
+                }
+            }
+        }
+
+        @Override
+        public void mousePressed(MouseEvent e) {
+            mostrarMenu(e);
+        }
+
+        @Override
+        public void mouseReleased(MouseEvent e) {
+            mostrarMenu(e);
+        }
+    });
 }
     
     public javax.swing.JTable getTablaPrincipal() {
