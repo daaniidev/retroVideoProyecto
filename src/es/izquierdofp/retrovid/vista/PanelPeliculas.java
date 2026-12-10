@@ -5,6 +5,17 @@
 package es.izquierdofp.retrovid.vista;
 
 import es.izquierdofp.retrovid.vista.tablas.PeliculaTableModel;
+import es.izquierdofp.retrovid.vista.tablas.ValoracionTableModel;
+import es.izquierdofp.retrovid.datos.ValoracionDAO;
+import es.izquierdofp.retrovid.modelo.Pelicula;
+import javax.swing.RowFilter;
+import javax.swing.table.TableRowSorter;
+import javax.swing.event.DocumentListener;
+import javax.swing.event.DocumentEvent;
+import java.util.regex.Pattern;
+import es.izquierdofp.retrovid.datos.PeliculaDAO;
+import javax.swing.JOptionPane;
+
 /**
  *
  * @author DAM2
@@ -16,13 +27,174 @@ public class PanelPeliculas extends javax.swing.JPanel {
      */
     
     private PeliculaTableModel modeloPeliculas;
+    private ValoracionTableModel modeloValoraciones;
     
     public PanelPeliculas() {
-        initComponents();
-        modeloPeliculas = new PeliculaTableModel();
-        tablaPeliculas.setModel(modeloPeliculas);
-        tablaPeliculas.setAutoCreateRowSorter(true);
+    initComponents();
+
+    modeloPeliculas = new PeliculaTableModel();
+    tablaPeliculas.setModel(modeloPeliculas);
+
+    TableRowSorter<PeliculaTableModel> sorter =
+            new TableRowSorter<>(modeloPeliculas);
+
+    tablaPeliculas.setRowSorter(sorter);
+
+    txtBuscarPeliculas.getDocument().addDocumentListener(
+            new DocumentListener() {
+
+        private void filtrar() {
+            String texto = txtBuscarPeliculas.getText().trim();
+
+            sorter.setRowFilter(RowFilter.regexFilter(
+                "(?iu)" + Pattern.quote(texto), 0, 1
+            ));
+        }
+
+        @Override
+        public void insertUpdate(DocumentEvent e) {
+            filtrar();
+        }
+
+        @Override
+        public void removeUpdate(DocumentEvent e) {
+            filtrar();
+        }
+
+        @Override
+        public void changedUpdate(DocumentEvent e) {
+            filtrar();
+        }
+    });
+
+    modeloValoraciones = new ValoracionTableModel();
+    tablaValoraciones.setModel(modeloValoraciones);
+    tablaValoraciones.setAutoCreateRowSorter(true);
+
+    jProgressBar1.setMaximum(500);
+    jProgressBar1.setStringPainted(true);
+    jProgressBar1.setString("Sin selección");
+
+    tablaPeliculas.setSelectionMode(
+        javax.swing.ListSelectionModel.SINGLE_SELECTION
+    );
+
+    tablaPeliculas.getSelectionModel().addListSelectionListener(e -> {
+        if (!e.getValueIsAdjusting()) {
+            actualizarValoraciones();
+        }
+    });
+}
+    
+    private void actualizarValoraciones() {
+
+    int fila = tablaPeliculas.getSelectedRow();
+
+    if (fila == -1) {
+        modeloValoraciones.limpiar();
+        jProgressBar1.setValue(0);
+        jProgressBar1.setString("Sin selección");
+        return;
     }
+
+    int filaModelo = tablaPeliculas.convertRowIndexToModel(fila);
+
+    Pelicula pelicula = modeloPeliculas.getPelicula(filaModelo);
+
+    modeloValoraciones.recargar(pelicula.getId());
+
+    double media = new ValoracionDAO().media(pelicula.getId());
+
+    jProgressBar1.setValue((int) Math.round(media * 100));
+
+    if (modeloValoraciones.getRowCount() == 0) {
+        jProgressBar1.setString("Sin valoraciones");
+    } else {
+        jProgressBar1.setString(String.format("%.2f / 5", media));
+    }
+}
+    
+    public void nuevaPelicula() {
+
+    DialogoPelicula dialogo = new DialogoPelicula(
+        JOptionPane.getFrameForComponent(this), true
+    );
+
+    dialogo.setLocationRelativeTo(this);
+    dialogo.setVisible(true);
+
+    if (dialogo.isGuardado()) {
+        recargar();
+    }
+}
+
+public void editarPelicula() {
+
+    int fila = tablaPeliculas.getSelectedRow();
+
+    if (fila == -1) {
+        JOptionPane.showMessageDialog(
+            this, "Debes seleccionar una película"
+        );
+        return;
+    }
+
+    int filaModelo = tablaPeliculas.convertRowIndexToModel(fila);
+
+    Pelicula pelicula = modeloPeliculas.getPelicula(filaModelo);
+
+    DialogoPelicula dialogo = new DialogoPelicula(
+        JOptionPane.getFrameForComponent(this), true, pelicula
+    );
+
+    dialogo.setLocationRelativeTo(this);
+    dialogo.setVisible(true);
+
+    if (dialogo.isGuardado()) {
+        recargar();
+    }
+}
+
+public void eliminarPelicula() {
+
+    int fila = tablaPeliculas.getSelectedRow();
+
+    if (fila == -1) {
+        JOptionPane.showMessageDialog(
+            this, "Debes seleccionar una película"
+        );
+        return;
+    }
+
+    int filaModelo = tablaPeliculas.convertRowIndexToModel(fila);
+
+    Pelicula pelicula = modeloPeliculas.getPelicula(filaModelo);
+
+    int respuesta = JOptionPane.showConfirmDialog(
+        this,
+        "¿Quieres eliminar " + pelicula.getTitulo()
+        + "? También se eliminarán sus alquileres y valoraciones.",
+        "Confirmar eliminación",
+        JOptionPane.YES_NO_OPTION
+    );
+
+    if (respuesta == JOptionPane.YES_OPTION) {
+
+        if (new PeliculaDAO().eliminar(pelicula.getId())) {
+            recargar();
+        } else {
+            JOptionPane.showMessageDialog(
+                this, "No se ha podido eliminar la película"
+            );
+        }
+    }
+}
+
+public void recargar() {
+    tablaPeliculas.clearSelection();
+    modeloPeliculas.recargar();
+    actualizarValoraciones();
+}
 
     /**
      * This method is called from within the constructor to initialize the form.

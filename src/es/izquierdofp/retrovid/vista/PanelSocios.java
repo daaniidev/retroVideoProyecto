@@ -4,18 +4,62 @@
  */
 package es.izquierdofp.retrovid.vista;
 
+import es.izquierdofp.retrovid.vista.tablas.SocioTableModel;
+import javax.swing.RowFilter;
+import javax.swing.table.TableRowSorter;
+import javax.swing.event.DocumentListener;
+import javax.swing.event.DocumentEvent;
+import java.util.regex.Pattern;
+
 /**
  *
  * @author DAM2
  */
 public class PanelSocios extends javax.swing.JPanel {
 
+    
+        private SocioTableModel modeloSocios;
     /**
      * Creates new form PanelSocios
      */
     public PanelSocios() {
-        initComponents();
-    }
+    initComponents();
+
+    modeloSocios = new SocioTableModel();
+    tablaSocios.setModel(modeloSocios);
+
+    TableRowSorter<SocioTableModel> sorter =
+            new TableRowSorter<>(modeloSocios);
+
+    tablaSocios.setRowSorter(sorter);
+
+    txtBuscarSocios.getDocument().addDocumentListener(
+            new DocumentListener() {
+
+        private void filtrar() {
+            String texto = txtBuscarSocios.getText().trim();
+
+            sorter.setRowFilter(RowFilter.regexFilter(
+                "(?iu)" + Pattern.quote(texto), 0, 1
+            ));
+        }
+
+        @Override
+        public void insertUpdate(DocumentEvent e) {
+            filtrar();
+        }
+
+        @Override
+        public void removeUpdate(DocumentEvent e) {
+            filtrar();
+        }
+
+        @Override
+        public void changedUpdate(DocumentEvent e) {
+            filtrar();
+        }
+    });
+}
 
     /**
      * This method is called from within the constructor to initialize the form.

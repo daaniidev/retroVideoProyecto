@@ -9,6 +9,8 @@ import es.izquierdofp.retrovid.datos.GeneroDAO;
 import es.izquierdofp.retrovid.modelo.Formato;
 import es.izquierdofp.retrovid.modelo.Genero;
 import java.util.List;
+import es.izquierdofp.retrovid.datos.PeliculaDAO;
+import es.izquierdofp.retrovid.modelo.Pelicula;
 /**
  *
  * @author shrek
@@ -19,6 +21,8 @@ public class DialogoPelicula extends javax.swing.JDialog {
     private String rutaCaratula;
     private List<Formato> formatos;
     private List<Genero> generos;
+    private boolean guardado = false;
+    private Pelicula peliculaEdicion;
     /**
      * Creates new form DialogoPelicula
      */
@@ -27,6 +31,74 @@ public class DialogoPelicula extends javax.swing.JDialog {
         initComponents();
         cargarCatalogos();
     }
+    
+    public DialogoPelicula(java.awt.Frame parent, boolean modal, Pelicula pelicula) {
+
+    this(parent, modal);
+
+    peliculaEdicion = pelicula;
+
+    setTitle("Editar película");
+
+    txtTitulo.setText(pelicula.getTitulo());
+    txtDirector.setText(pelicula.getDirector());
+    spnAnio.setValue(pelicula.getAnio());
+    spnCopias.setValue(pelicula.getCopias());
+
+    for (int i = 0; i < formatos.size(); i++) {
+        if (formatos.get(i).getId() == pelicula.getFormatoId()) {
+            cmbFormato.setSelectedIndex(i);
+            break;
+        }
+    }
+
+    for (int i = 0; i < generos.size(); i++) {
+        if (generos.get(i).getId() == pelicula.getGeneroId()) {
+            cmbGenero.setSelectedIndex(i);
+            break;
+        }
+    }
+
+    rutaCaratula = pelicula.getCaratula();
+
+    javax.swing.SwingUtilities.invokeLater(() -> {
+        mostrarCaratulaExistente();
+    });
+}
+    
+    private void mostrarCaratulaExistente() {
+
+    if (rutaCaratula == null || rutaCaratula.isBlank()) {
+        return;
+    }
+
+    javax.swing.ImageIcon imagen =
+            new javax.swing.ImageIcon(rutaCaratula);
+
+    if (imagen.getIconWidth() <= 0 ||
+            imagen.getIconHeight() <= 0) {
+        return;
+    }
+
+    double escala = Math.min(
+        (double) lblCaratula.getWidth() / imagen.getIconWidth(),
+        (double) lblCaratula.getHeight() / imagen.getIconHeight()
+    );
+
+    java.awt.Image escalada = imagen.getImage().getScaledInstance(
+        Math.max(1, (int) (imagen.getIconWidth() * escala)),
+        Math.max(1, (int) (imagen.getIconHeight() * escala)),
+        java.awt.Image.SCALE_SMOOTH
+    );
+
+    lblCaratula.setText("");
+    lblCaratula.setIcon(new javax.swing.ImageIcon(escalada));
+}
+    
+    public boolean isGuardado() {
+    return guardado;
+}
+    
     private void cargarCatalogos() {
 
     formatos = new FormatoDAO().listar();
@@ -239,35 +311,96 @@ if (selector.showOpenDialog(this) == javax.swing.JFileChooser.APPROVE_OPTION) {
     }//GEN-LAST:event_btnCancelarActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-        if (txtTitulo.getText().trim().isEmpty()) {
-    javax.swing.JOptionPane.showMessageDialog(
-        this, "Debes introducir el título de la película"
-    );
-    txtTitulo.requestFocus();
-    return;
-}
+       String titulo = txtTitulo.getText().trim();
+        String director = txtDirector.getText().trim();
 
-if (txtDirector.getText().trim().isEmpty()) {
-    javax.swing.JOptionPane.showMessageDialog(
-        this, "Debes introducir el director de la película"
-    );
-    txtDirector.requestFocus();
-    return;
-}
+    if (titulo.isEmpty()) {
+        javax.swing.JOptionPane.showMessageDialog(
+            this, "Debes introducir el título de la película"
+        );
+        txtTitulo.requestFocus();
+        return;
+    }
 
-if (cmbFormato.getSelectedIndex() == -1) {
-    javax.swing.JOptionPane.showMessageDialog(
-        this, "Debes seleccionar un formato"
-    );
-    return;
-}
+    if (director.isEmpty()) {
+        javax.swing.JOptionPane.showMessageDialog(
+            this, "Debes introducir el director de la película"
+        );
+        txtDirector.requestFocus();
+        return;
+    }
 
-if (cmbGenero.getSelectedIndex() == -1) {
-    javax.swing.JOptionPane.showMessageDialog(
-        this, "Debes seleccionar un género"
+    if (cmbFormato.getSelectedIndex() == -1) {
+        javax.swing.JOptionPane.showMessageDialog(
+            this, "Debes seleccionar un formato"
+        );
+        return;
+    }
+
+    if (cmbGenero.getSelectedIndex() == -1) {
+        javax.swing.JOptionPane.showMessageDialog(
+            this, "Debes seleccionar un género"
+        );
+        return;
+    }
+
+    try {
+        spnAnio.commitEdit();
+        spnCopias.commitEdit();
+    } catch (java.text.ParseException e) {
+        javax.swing.JOptionPane.showMessageDialog(
+            this, "Revisa el año y el número de copias"
+        );
+        return;
+    }
+
+    int anio = (Integer) spnAnio.getValue();
+    int copias = (Integer) spnCopias.getValue();
+
+    if (anio < 1950 || anio > 2010 || copias < 0) {
+        javax.swing.JOptionPane.showMessageDialog(
+            this, "El año o el número de copias no es válido"
+        );
+        return;
+    }
+
+    int formatoId = formatos.get(
+        cmbFormato.getSelectedIndex()
+    ).getId();
+
+    int generoId = generos.get(
+        cmbGenero.getSelectedIndex()
+    ).getId();
+
+    Pelicula pelicula = new Pelicula(
+        titulo, director, anio, formatoId,
+        generoId, copias, rutaCaratula
     );
-    return;
-}
+
+    int resultado;
+    PeliculaDAO dao = new PeliculaDAO();
+
+    if (peliculaEdicion == null) {
+    resultado = dao.insertar(pelicula);
+    } else {
+    pelicula.setId(peliculaEdicion.getId());
+
+    resultado = dao.actualizar(pelicula) ? 1 : -1;
+    }
+
+    if (resultado > 0) {
+        guardado = true;
+
+        javax.swing.JOptionPane.showMessageDialog(
+            this, "Película guardada correctamente"
+        );
+
+        dispose();
+    } else {
+        javax.swing.JOptionPane.showMessageDialog(
+            this, "No se ha podido guardar la película"
+        );
+    }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     /**

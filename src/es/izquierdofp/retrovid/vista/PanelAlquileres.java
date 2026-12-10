@@ -4,17 +4,23 @@
  */
 package es.izquierdofp.retrovid.vista;
 
+import es.izquierdofp.retrovid.vista.tablas.AlquilerTableModel;
+
 /**
  *
  * @author DAM2
  */
 public class PanelAlquileres extends javax.swing.JPanel {
 
+    private AlquilerTableModel modeloAlquileres;
     /**
      * Creates new form PanelAlquileres
      */
     public PanelAlquileres() {
         initComponents();
+        modeloAlquileres = new AlquilerTableModel();
+        tablaAlquileres.setModel(modeloAlquileres);
+        tablaAlquileres.setAutoCreateRowSorter(true);
     }
 
     /**
