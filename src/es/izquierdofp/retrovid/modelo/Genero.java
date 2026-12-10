@@ -27,7 +27,7 @@ public class Genero {
     public void setNombre(String v) {
         this.nombre = v;
     }
-
+    
     @Override
     public String toString() {
         return nombre;

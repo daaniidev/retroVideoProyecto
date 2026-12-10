@@ -103,7 +103,7 @@ public class DatabaseManager {
     }
 
     private static final String[] DATOS_PRUEBA = {
-        // Formatos
+        // Formatos de pelis
         "insert into formato(id,nombre) values(1,'VHS'),(2,'Beta'),(3,'LaserDisc'),(4,'DVD')",
         // Géneros
         "insert into genero(id,nombre) values(1,'Drama'),(2,'Comedia'),(3,'Terror'),(4,'Ciencia ficción'),(5,'Western'),(6,'Animación')",
@@ -171,13 +171,13 @@ public class DatabaseManager {
             }
         }
 
-        // Alquileres sin devolver, con fechas a partir de hoy
+        // Alquileres sin devolver
         LocalDate hoy = LocalDate.now();
         String sql = "insert into alquiler(socio_id,pelicula_id,fecha_alquiler,fecha_prevista) values(?,?,?,?)";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
-            // Retrasado
+            // Atrasado
             insertarSinDevolver(ps, 1, 3, hoy.minusDays(10), hoy.minusDays(7));
-            // Retrasado
+            // Atrasado
             insertarSinDevolver(ps, 2, 1, hoy.minusDays(8), hoy.minusDays(5));
             // En plazo
             insertarSinDevolver(ps, 3, 7, hoy.minusDays(1), hoy.plusDays(2));
