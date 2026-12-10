@@ -15,6 +15,12 @@ import javax.swing.event.DocumentEvent;
 import java.util.regex.Pattern;
 import es.izquierdofp.retrovid.datos.PeliculaDAO;
 import javax.swing.JOptionPane;
+import es.izquierdofp.retrovid.modelo.Valoracion;
+import es.izquierdofp.retrovid.vista.tablas.PeliculaRenderer;
+import javax.swing.JPopupMenu;
+import javax.swing.JMenuItem;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 /**
  *
@@ -34,6 +40,14 @@ public class PanelPeliculas extends javax.swing.JPanel {
 
     modeloPeliculas = new PeliculaTableModel();
     tablaPeliculas.setModel(modeloPeliculas);
+    
+    tablaPeliculas.setDefaultRenderer(
+    Object.class, new PeliculaRenderer()
+);
+
+tablaPeliculas.setDefaultRenderer(
+    Integer.class, new PeliculaRenderer()
+);
 
     TableRowSorter<PeliculaTableModel> sorter =
             new TableRowSorter<>(modeloPeliculas);
@@ -82,6 +96,60 @@ public class PanelPeliculas extends javax.swing.JPanel {
     tablaPeliculas.getSelectionModel().addListSelectionListener(e -> {
         if (!e.getValueIsAdjusting()) {
             actualizarValoraciones();
+        }
+    });
+    configurarMenuContextual();
+}
+    
+    public javax.swing.JTable getTablaPrincipal() {
+    return tablaPeliculas;
+}
+    
+    private void configurarMenuContextual() {
+
+    JPopupMenu menu = new JPopupMenu();
+
+    JMenuItem editar = new JMenuItem("Editar");
+    JMenuItem eliminar = new JMenuItem("Eliminar");
+
+    editar.addActionListener(e -> {
+    editarPelicula();
+    actualizarVentana();
+});
+
+eliminar.addActionListener(e -> {
+    eliminarPelicula();
+    actualizarVentana();
+});
+
+    menu.add(editar);
+    menu.add(eliminar);
+
+    tablaPeliculas.addMouseListener(new MouseAdapter() {
+
+        private void mostrarMenu(MouseEvent e) {
+
+            if (e.isPopupTrigger()) {
+
+                int fila = tablaPeliculas.rowAtPoint(e.getPoint());
+
+                if (fila >= 0) {
+
+                    tablaPeliculas.setRowSelectionInterval(fila, fila);
+
+                    menu.show(tablaPeliculas, e.getX(), e.getY());
+                }
+            }
+        }
+
+        @Override
+        public void mousePressed(MouseEvent e) {
+            mostrarMenu(e);
+        }
+
+        @Override
+        public void mouseReleased(MouseEvent e) {
+            mostrarMenu(e);
         }
     });
 }
@@ -196,6 +264,15 @@ public void recargar() {
     actualizarValoraciones();
 }
 
+private void actualizarVentana() {
+
+    if (javax.swing.SwingUtilities.getWindowAncestor(this)
+            instanceof VentanaPrincipal ventana) {
+
+        ventana.actualizarTodo();
+    }
+}
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -290,8 +367,10 @@ public void recargar() {
         jScrollPane2.setViewportView(tablaValoraciones);
 
         btnQuitarValoracion.setText("Quitar");
+        btnQuitarValoracion.addActionListener(this::btnQuitarValoracionActionPerformed);
 
         btnEditarValoracion.setText("Editar");
+        btnEditarValoracion.addActionListener(this::btnEditarValoracionActionPerformed);
 
         btnAnadirValoracion.setText("Añadir");
         btnAnadirValoracion.addActionListener(this::btnAnadirValoracionActionPerformed);
@@ -348,8 +427,95 @@ public void recargar() {
     }//GEN-LAST:event_txtBuscarPeliculasActionPerformed
 
     private void btnAnadirValoracionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAnadirValoracionActionPerformed
-        // TODO add your handling code here:
+        int fila = tablaPeliculas.getSelectedRow();
+
+if (fila == -1) {
+    JOptionPane.showMessageDialog(
+        this, "Debes seleccionar una película"
+    );
+    return;
+}
+
+int filaModelo = tablaPeliculas.convertRowIndexToModel(fila);
+
+Pelicula pelicula = modeloPeliculas.getPelicula(filaModelo);
+
+DialogoValoracion dialogo = new DialogoValoracion(
+    JOptionPane.getFrameForComponent(this),
+    true,
+    pelicula.getId()
+);
+
+dialogo.setLocationRelativeTo(this);
+dialogo.setVisible(true);
+
+if (dialogo.isGuardado()) {
+    actualizarValoraciones();
+}
     }//GEN-LAST:event_btnAnadirValoracionActionPerformed
+
+    private void btnEditarValoracionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarValoracionActionPerformed
+        int fila = tablaValoraciones.getSelectedRow();
+
+if (fila == -1) {
+    JOptionPane.showMessageDialog(
+        this, "Debes seleccionar una valoración"
+    );
+    return;
+}
+
+int filaModelo = tablaValoraciones.convertRowIndexToModel(fila);
+
+Valoracion valoracion =
+    modeloValoraciones.getValoracion(filaModelo);
+
+DialogoValoracion dialogo = new DialogoValoracion(
+    JOptionPane.getFrameForComponent(this),
+    true,
+    valoracion
+);
+
+dialogo.setLocationRelativeTo(this);
+dialogo.setVisible(true);
+
+if (dialogo.isGuardado()) {
+    actualizarValoraciones();
+}
+    }//GEN-LAST:event_btnEditarValoracionActionPerformed
+
+    private void btnQuitarValoracionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuitarValoracionActionPerformed
+        int fila = tablaValoraciones.getSelectedRow();
+
+if (fila == -1) {
+    JOptionPane.showMessageDialog(
+        this, "Debes seleccionar una valoración"
+    );
+    return;
+}
+
+int filaModelo = tablaValoraciones.convertRowIndexToModel(fila);
+
+Valoracion valoracion =
+    modeloValoraciones.getValoracion(filaModelo);
+
+int respuesta = JOptionPane.showConfirmDialog(
+    this,
+    "¿Quieres eliminar esta valoración?",
+    "Confirmar eliminación",
+    JOptionPane.YES_NO_OPTION
+);
+
+if (respuesta == JOptionPane.YES_OPTION) {
+
+    if (new ValoracionDAO().eliminar(valoracion.getId())) {
+        actualizarValoraciones();
+    } else {
+        JOptionPane.showMessageDialog(
+            this, "No se ha podido eliminar la valoración"
+        );
+    }
+}
+    }//GEN-LAST:event_btnQuitarValoracionActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

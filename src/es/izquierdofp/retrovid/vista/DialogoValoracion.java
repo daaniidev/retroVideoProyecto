@@ -4,6 +4,17 @@
  */
 package es.izquierdofp.retrovid.vista;
 
+
+import es.izquierdofp.retrovid.datos.ValoracionDAO;
+import es.izquierdofp.retrovid.datos.SocioDAO;
+import es.izquierdofp.retrovid.datos.AlquilerDAO;
+import es.izquierdofp.retrovid.modelo.Valoracion;
+import es.izquierdofp.retrovid.modelo.Socio;
+import es.izquierdofp.retrovid.modelo.Alquiler;
+import java.util.List;
+import java.util.ArrayList;
+import java.time.LocalDate;
+import javax.swing.JOptionPane;
 /**
  *
  * @author shrek
@@ -15,11 +26,82 @@ public class DialogoValoracion extends javax.swing.JDialog {
     /**
      * Creates new form DialogoValoracion
      */
+    
+    private int peliculaId;
+    private boolean guardado = false;
+    private Valoracion valoracionEdicion;
+    private List<Socio> socios = new ArrayList<>();
+    
     public DialogoValoracion(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
     }
+    
+    public DialogoValoracion(java.awt.Frame parent,
+        boolean modal, int peliculaId) {
 
+    this(parent, modal);
+
+    this.peliculaId = peliculaId;
+
+    cargarSocios();
+}
+    
+    public DialogoValoracion(java.awt.Frame parent,
+        boolean modal, Valoracion valoracion) {
+
+    this(parent, modal);
+
+    valoracionEdicion = valoracion;
+    peliculaId = valoracion.getPeliculaId();
+
+    setTitle("Editar valoración");
+
+    Socio socio = new SocioDAO().obtener(
+        valoracion.getSocioId()
+    );
+
+    socios.clear();
+    socios.add(socio);
+
+    cmbSocio.removeAllItems();
+    cmbSocio.addItem(socio.getNombre());
+    cmbSocio.setEnabled(false);
+
+    sldPuntuacion.setValue(valoracion.getPuntuacion());
+    txtComentario.setText(valoracion.getComentario());
+}
+
+    public boolean isGuardado() {
+    return guardado;
+}
+
+private void cargarSocios() {
+
+    socios.clear();
+    cmbSocio.removeAllItems();
+
+    List<Alquiler> alquileres =
+        new AlquilerDAO().listarPorPelicula(peliculaId);
+
+    List<Valoracion> valoraciones =
+        new ValoracionDAO().listarPorPelicula(peliculaId);
+
+    for (Socio s : new SocioDAO().listar()) {
+
+        boolean haAlquilado = alquileres.stream()
+            .anyMatch(a -> a.getSocioId() == s.getId());
+
+        boolean haValorado = valoraciones.stream()
+            .anyMatch(v -> v.getSocioId() == s.getId());
+
+        if (haAlquilado && !haValorado) {
+            socios.add(s);
+            cmbSocio.addItem(s.getNombre());
+        }
+    }
+}
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -122,19 +204,56 @@ public class DialogoValoracion extends javax.swing.JDialog {
     }//GEN-LAST:event_btnCancelarActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-            if (cmbSocio.getSelectedIndex() == -1) {
-    javax.swing.JOptionPane.showMessageDialog(
-        this, "Debes seleccionar un socio");
-    return;
-}
+          if (cmbSocio.getSelectedIndex() == -1) {
+        JOptionPane.showMessageDialog(
+            this, "No hay socios disponibles para valorar esta película"
+        );
+        return;
+    }
 
-int puntuacion = sldPuntuacion.getValue();
+    int puntuacion = sldPuntuacion.getValue();
 
-if (puntuacion < 1 || puntuacion > 5) {
-    javax.swing.JOptionPane.showMessageDialog(
-        this, "La puntuación debe estar entre 1 y 5");
-    return;
-}
+    if (puntuacion < 1 || puntuacion > 5) {
+        JOptionPane.showMessageDialog(
+            this, "La puntuación debe estar entre 1 y 5"
+        );
+        return;
+    }
+
+    Socio socio = socios.get(cmbSocio.getSelectedIndex());
+
+    Valoracion valoracion = new Valoracion(
+        peliculaId,
+        socio.getId(),
+        puntuacion,
+        txtComentario.getText().trim(),
+        LocalDate.now().toString()
+    );
+
+    ValoracionDAO dao = new ValoracionDAO();
+
+    boolean correcto;
+
+    if (valoracionEdicion == null) {
+        correcto = dao.insertar(valoracion) > 0;
+    } else {
+        valoracion.setId(valoracionEdicion.getId());
+        correcto = dao.actualizar(valoracion);
+    }
+
+    if (correcto) {
+        guardado = true;
+
+        JOptionPane.showMessageDialog(
+            this, "Valoración guardada correctamente"
+        );
+
+        dispose();
+    } else {
+        JOptionPane.showMessageDialog(
+            this, "No se ha podido guardar la valoración"
+        );
+    }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     /**

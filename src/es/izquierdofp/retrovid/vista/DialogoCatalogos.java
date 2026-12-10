@@ -4,6 +4,14 @@
  */
 package es.izquierdofp.retrovid.vista;
 
+
+import es.izquierdofp.retrovid.datos.FormatoDAO;
+import es.izquierdofp.retrovid.datos.GeneroDAO;
+import es.izquierdofp.retrovid.modelo.Formato;
+import es.izquierdofp.retrovid.modelo.Genero;
+import java.util.List;
+import javax.swing.DefaultListModel;
+import javax.swing.JOptionPane;
 /**
  *
  * @author shrek
@@ -15,10 +23,158 @@ public class DialogoCatalogos extends javax.swing.JDialog {
     /**
      * Creates new form DialogoCatalogos
      */
+    
+    private List<Formato> formatos;
+    private List<Genero> generos;
+    
     public DialogoCatalogos(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        
+        cargarCatalogos();
     }
+    
+    private void cargarCatalogos() {
+
+    formatos = new FormatoDAO().listar();
+    generos = new GeneroDAO().listar();
+
+    DefaultListModel<String> modeloFormatos =
+        new DefaultListModel<>();
+
+    DefaultListModel<String> modeloGeneros =
+        new DefaultListModel<>();
+
+    for (Formato f : formatos) {
+        modeloFormatos.addElement(f.getNombre());
+    }
+
+    for (Genero g : generos) {
+        modeloGeneros.addElement(g.getNombre());
+    }
+
+    listaFormatos.setModel(modeloFormatos);
+    listaGeneros.setModel(modeloGeneros);
+}
+    
+    private void guardarCatalogo(boolean esFormato, boolean nuevo) {
+
+    int fila = esFormato
+        ? listaFormatos.getSelectedIndex()
+        : listaGeneros.getSelectedIndex();
+
+    if (!nuevo && fila == -1) {
+        JOptionPane.showMessageDialog(
+            this, "Debes seleccionar un elemento"
+        );
+        return;
+    }
+
+    String actual = "";
+
+    if (!nuevo) {
+        actual = esFormato
+            ? formatos.get(fila).getNombre()
+            : generos.get(fila).getNombre();
+    }
+
+    String nombre = JOptionPane.showInputDialog(
+        this, "Introduce el nombre:", actual
+    );
+
+    if (nombre == null) {
+        return;
+    }
+
+    nombre = nombre.trim();
+
+    if (nombre.isEmpty()) {
+        JOptionPane.showMessageDialog(
+            this, "El nombre no puede estar vacío"
+        );
+        return;
+    }
+
+    boolean correcto;
+
+    if (esFormato) {
+
+        Formato f = new Formato(nombre);
+        FormatoDAO dao = new FormatoDAO();
+
+        if (nuevo) {
+            correcto = dao.insertar(f) > 0;
+        } else {
+            f.setId(formatos.get(fila).getId());
+            correcto = dao.actualizar(f);
+        }
+
+    } else {
+
+        Genero g = new Genero(nombre);
+        GeneroDAO dao = new GeneroDAO();
+
+        if (nuevo) {
+            correcto = dao.insertar(g) > 0;
+        } else {
+            g.setId(generos.get(fila).getId());
+            correcto = dao.actualizar(g);
+        }
+    }
+
+    if (correcto) {
+        cargarCatalogos();
+    } else {
+        JOptionPane.showMessageDialog(
+            this, "No se ha podido guardar. Comprueba si el nombre está repetido."
+        );
+    }
+}
+    
+    private void eliminarCatalogo(boolean esFormato) {
+
+    int fila = esFormato
+        ? listaFormatos.getSelectedIndex()
+        : listaGeneros.getSelectedIndex();
+
+    if (fila == -1) {
+        JOptionPane.showMessageDialog(
+            this, "Debes seleccionar un elemento"
+        );
+        return;
+    }
+
+    int respuesta = JOptionPane.showConfirmDialog(
+        this,
+        "¿Quieres eliminar el elemento seleccionado?",
+        "Confirmar eliminación",
+        JOptionPane.YES_NO_OPTION
+    );
+
+    if (respuesta != JOptionPane.YES_OPTION) {
+        return;
+    }
+
+    boolean correcto;
+
+    if (esFormato) {
+        correcto = new FormatoDAO().eliminar(
+            formatos.get(fila).getId()
+        );
+    } else {
+        correcto = new GeneroDAO().eliminar(
+            generos.get(fila).getId()
+        );
+    }
+
+    if (correcto) {
+        cargarCatalogos();
+    } else {
+        JOptionPane.showMessageDialog(
+            this, "No se puede eliminar el elemento. Puede estar en uso."
+        );
+    }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -66,16 +222,22 @@ public class DialogoCatalogos extends javax.swing.JDialog {
         jScrollPane2.setViewportView(listaGeneros);
 
         btnAnadirFormato.setText("Añadir");
+        btnAnadirFormato.addActionListener(this::btnAnadirFormatoActionPerformed);
 
         btnRenombrarFormato.setText("Renombrar");
+        btnRenombrarFormato.addActionListener(this::btnRenombrarFormatoActionPerformed);
 
         btnEliminarFormato.setText("Eliminar");
+        btnEliminarFormato.addActionListener(this::btnEliminarFormatoActionPerformed);
 
         btnAnadirGenero.setText("Añadir");
+        btnAnadirGenero.addActionListener(this::btnAnadirGeneroActionPerformed);
 
         btnRenombrarGenero.setText("Renombrar");
+        btnRenombrarGenero.addActionListener(this::btnRenombrarGeneroActionPerformed);
 
         btnEliminarGenero.setText("Eliminar");
+        btnEliminarGenero.addActionListener(this::btnEliminarGeneroActionPerformed);
 
         btnCerrar.setText("Cerrar");
         btnCerrar.addActionListener(this::btnCerrarActionPerformed);
@@ -153,6 +315,30 @@ public class DialogoCatalogos extends javax.swing.JDialog {
     private void btnCerrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarActionPerformed
         dispose();
     }//GEN-LAST:event_btnCerrarActionPerformed
+
+    private void btnAnadirFormatoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAnadirFormatoActionPerformed
+        guardarCatalogo(true, true);
+    }//GEN-LAST:event_btnAnadirFormatoActionPerformed
+
+    private void btnRenombrarFormatoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRenombrarFormatoActionPerformed
+        guardarCatalogo(true, false);
+    }//GEN-LAST:event_btnRenombrarFormatoActionPerformed
+
+    private void btnEliminarFormatoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarFormatoActionPerformed
+        eliminarCatalogo(true);
+    }//GEN-LAST:event_btnEliminarFormatoActionPerformed
+
+    private void btnAnadirGeneroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAnadirGeneroActionPerformed
+        guardarCatalogo(false, true);
+    }//GEN-LAST:event_btnAnadirGeneroActionPerformed
+
+    private void btnRenombrarGeneroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRenombrarGeneroActionPerformed
+        guardarCatalogo(false, false);
+    }//GEN-LAST:event_btnRenombrarGeneroActionPerformed
+
+    private void btnEliminarGeneroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarGeneroActionPerformed
+        eliminarCatalogo(false);
+    }//GEN-LAST:event_btnEliminarGeneroActionPerformed
 
     /**
      * @param args the command line arguments

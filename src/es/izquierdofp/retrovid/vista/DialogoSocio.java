@@ -4,6 +4,9 @@
  */
 package es.izquierdofp.retrovid.vista;
 
+import es.izquierdofp.retrovid.datos.SocioDAO;
+import es.izquierdofp.retrovid.modelo.Socio;
+
 /**
  *
  * @author shrek
@@ -12,6 +15,8 @@ public class DialogoSocio extends javax.swing.JDialog {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(DialogoSocio.class.getName());
     private String rutaFoto;
+    private boolean guardado = false;
+    private Socio socioEdicion;
     /**
      * Creates new form DialogoSocio
      */
@@ -19,6 +24,61 @@ public class DialogoSocio extends javax.swing.JDialog {
         super(parent, modal);
         initComponents();
     }
+    
+    public DialogoSocio(java.awt.Frame parent, boolean modal,
+        Socio socio) {
+
+    this(parent, modal);
+
+    socioEdicion = socio;
+
+    setTitle("Editar socio");
+
+    txtNombre.setText(socio.getNombre());
+    txtEmail.setText(socio.getEmail());
+    txtTelefono.setText(socio.getTelefono());
+    txtFechaAlta.setText(socio.getAlta());
+    chkVip.setSelected(socio.isVip());
+
+    rutaFoto = socio.getFoto();
+
+    javax.swing.SwingUtilities.invokeLater(() -> {
+        mostrarFotoExistente();
+    });
+}
+    
+    public boolean isGuardado() {
+    return guardado;
+}
+
+private void mostrarFotoExistente() {
+
+    if (rutaFoto == null || rutaFoto.isBlank()) {
+        return;
+    }
+
+    javax.swing.ImageIcon imagen =
+            new javax.swing.ImageIcon(rutaFoto);
+
+    if (imagen.getIconWidth() <= 0 ||
+            imagen.getIconHeight() <= 0) {
+        return;
+    }
+
+    double escala = Math.min(
+        (double) lblFoto.getWidth() / imagen.getIconWidth(),
+        (double) lblFoto.getHeight() / imagen.getIconHeight()
+    );
+
+    java.awt.Image escalada = imagen.getImage().getScaledInstance(
+        Math.max(1, (int) (imagen.getIconWidth() * escala)),
+        Math.max(1, (int) (imagen.getIconHeight() * escala)),
+        java.awt.Image.SCALE_SMOOTH
+    );
+
+    lblFoto.setText("");
+    lblFoto.setIcon(new javax.swing.ImageIcon(escalada));
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -197,47 +257,83 @@ if (selector.showOpenDialog(this) == javax.swing.JFileChooser.APPROVE_OPTION) {
     }//GEN-LAST:event_btnCancelarActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-        if (txtNombre.getText().trim().isEmpty()) {
-    javax.swing.JOptionPane.showMessageDialog(
-        this, "Debes introducir el nombre del socio"
-    );
-    txtNombre.requestFocus();
-    return;
-}
-
-if (!txtEmail.getText().trim().matches(
-        "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
-    javax.swing.JOptionPane.showMessageDialog(
-        this, "El correo electrónico no es válido"
-    );
-    txtEmail.requestFocus();
-    return;
-}
-
-if (!txtTelefono.getText().trim().matches("[0-9]{9}")) {
-    javax.swing.JOptionPane.showMessageDialog(
-        this, "El teléfono debe tener 9 dígitos"
-    );
-    txtTelefono.requestFocus();
-    return;
-}
-
-try {
+        String nombre = txtNombre.getText().trim();
+    String email = txtEmail.getText().trim();
+    String telefono = txtTelefono.getText().trim();
     String fecha = txtFechaAlta.getText().trim();
 
-    if (!fecha.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) {
-        throw new IllegalArgumentException();
+    if (nombre.isEmpty()) {
+        javax.swing.JOptionPane.showMessageDialog(
+            this, "Debes introducir el nombre del socio"
+        );
+        txtNombre.requestFocus();
+        return;
     }
 
-    java.time.LocalDate.parse(fecha);
+    if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+        javax.swing.JOptionPane.showMessageDialog(
+            this, "El correo electrónico no es válido"
+        );
+        txtEmail.requestFocus();
+        return;
+    }
 
-} catch (java.time.DateTimeException | IllegalArgumentException e) {
-    javax.swing.JOptionPane.showMessageDialog(
-        this, "Introduce una fecha válida en formato AAAA-MM-DD"
+    if (!telefono.matches("[0-9]{9}")) {
+        javax.swing.JOptionPane.showMessageDialog(
+            this, "El teléfono debe tener 9 dígitos"
+        );
+        txtTelefono.requestFocus();
+        return;
+    }
+
+    try {
+        if (!fecha.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) {
+            throw new IllegalArgumentException();
+        }
+
+        java.time.LocalDate.parse(fecha);
+
+    } catch (java.time.DateTimeException | IllegalArgumentException e) {
+        javax.swing.JOptionPane.showMessageDialog(
+            this, "Introduce una fecha válida en formato AAAA-MM-DD"
+        );
+        txtFechaAlta.requestFocus();
+        return;
+    }
+
+    Socio socio = new Socio(
+        nombre,
+        email,
+        telefono,
+        fecha,
+        chkVip.isSelected(),
+        rutaFoto
     );
-    txtFechaAlta.requestFocus();
-    return;
-}
+
+    SocioDAO dao = new SocioDAO();
+
+    boolean correcto;
+
+    if (socioEdicion == null) {
+        correcto = dao.insertar(socio) > 0;
+    } else {
+        socio.setId(socioEdicion.getId());
+        correcto = dao.actualizar(socio);
+    }
+
+    if (correcto) {
+        guardado = true;
+
+        javax.swing.JOptionPane.showMessageDialog(
+            this, "Socio guardado correctamente"
+        );
+
+        dispose();
+    } else {
+        javax.swing.JOptionPane.showMessageDialog(
+            this, "No se ha podido guardar el socio. Revisa si el email está repetido."
+        );
+    }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     /**

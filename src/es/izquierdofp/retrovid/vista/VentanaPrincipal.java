@@ -4,6 +4,21 @@
  */
 package es.izquierdofp.retrovid.vista;
 
+import es.izquierdofp.retrovid.datos.PeliculaDAO;
+import es.izquierdofp.retrovid.datos.EstadisticasDAO;
+import java.time.LocalDate;
+import com.formdev.flatlaf.FlatLightLaf;
+import com.formdev.flatlaf.FlatDarkLaf;
+import com.formdev.flatlaf.FlatLaf;
+import javax.swing.JTable;
+import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
+import javax.swing.filechooser.FileNameExtensionFilter;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import javax.swing.Timer;
+import javax.swing.SwingWorker;
 /**
  *
  * @author DAM2
@@ -11,16 +26,81 @@ package es.izquierdofp.retrovid.vista;
 public class VentanaPrincipal extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(VentanaPrincipal.class.getName());
-
+    
+    private Timer timerEstado;
     /**
      * Creates new form VentanaPrincipal
      */
     public VentanaPrincipal() {
-        initComponents();
-        TabbedPanePrincipal.addTab("Películas", new PanelPeliculas());
-        TabbedPanePrincipal.addTab("Socios", new PanelSocios());
-        TabbedPanePrincipal.addTab("Alquileres", new PanelAlquileres());
+    initComponents();
+
+    TabbedPanePrincipal.addTab("Películas", new PanelPeliculas());
+    TabbedPanePrincipal.addTab("Socios", new PanelSocios());
+    TabbedPanePrincipal.addTab("Alquileres", new PanelAlquileres());
+
+    actualizarEstado();
+    configurarTimer();
+}
+    
+    private void configurarTimer() {
+
+    timerEstado = new Timer(30000, e -> {
+
+        actualizarEstado();
+
+        for (java.awt.Component componente :
+                TabbedPanePrincipal.getComponents()) {
+
+            if (componente instanceof PanelAlquileres panel) {
+                panel.getTablaPrincipal().repaint();
+            }
+        }
+    });
+
+    timerEstado.start();
+}
+    
+    private String escaparCSV(Object valor) {
+
+    String texto = valor == null ? "" : valor.toString();
+
+    return "\"" + texto.replace("\"", "\"\"") + "\"";
+}
+    
+    public void actualizarEstado() {
+
+    PeliculaDAO peliculasDAO = new PeliculaDAO();
+    EstadisticasDAO estadisticasDAO = new EstadisticasDAO();
+
+    lblPeliculas.setText(
+        "Películas: " + peliculasDAO.contar());
+
+    lblAlquileresActivos.setText(
+        "Alquileres activos: " + estadisticasDAO.alquileresActivos());
+
+    lblRetrasados.setText(
+        "Retrasados: " + estadisticasDAO.retrasados(
+            LocalDate.now().toString()));
+}
+    
+    public void actualizarTodo() {
+
+    for (java.awt.Component componente :
+            TabbedPanePrincipal.getComponents()) {
+
+        if (componente instanceof PanelPeliculas panel) {
+            panel.recargar();
+
+        } else if (componente instanceof PanelSocios panel) {
+            panel.recargar();
+
+        } else if (componente instanceof PanelAlquileres panel) {
+            panel.recargar();
+        }
     }
+
+    actualizarEstado();
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -88,10 +168,12 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         jMenu1.setText("Archivo");
 
         jMenuItem1.setText("Exportar CSV");
+        jMenuItem1.addActionListener(this::jMenuItem1ActionPerformed);
         jMenu1.add(jMenuItem1);
 
         jMenuItem2.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_Q, java.awt.event.InputEvent.CTRL_DOWN_MASK));
         jMenuItem2.setText("Salir");
+        jMenuItem2.addActionListener(this::jMenuItem2ActionPerformed);
         jMenu1.add(jMenuItem2);
 
         jMenuBar1.add(jMenu1);
@@ -115,6 +197,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         jMenu2.add(jSeparator1);
 
         jMenuItem6.setText("Catálogos");
+        jMenuItem6.addActionListener(this::jMenuItem6ActionPerformed);
         jMenu2.add(jMenuItem6);
 
         jMenuBar1.add(jMenu2);
@@ -122,9 +205,11 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         jMenu3.setText("Ver");
 
         jMenuItem7.setText("Tema Claro");
+        jMenuItem7.addActionListener(this::jMenuItem7ActionPerformed);
         jMenu3.add(jMenuItem7);
 
         jMenuItem8.setText("Tema Oscuro");
+        jMenuItem8.addActionListener(this::jMenuItem8ActionPerformed);
         jMenu3.add(jMenuItem8);
 
         jMenuBar1.add(jMenu3);
@@ -132,6 +217,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         jMenu4.setText("Ayuda");
 
         jMenuItem9.setText("Acerca de");
+        jMenuItem9.addActionListener(this::jMenuItem9ActionPerformed);
         jMenu4.add(jMenuItem9);
 
         jMenuBar1.add(jMenu4);
@@ -161,24 +247,219 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         instanceof PanelPeliculas panel) {
 
     panel.nuevaPelicula();
+
+} else if (TabbedPanePrincipal.getSelectedComponent()
+        instanceof PanelSocios panel) {
+
+    panel.nuevoSocio();
+
+} else if (TabbedPanePrincipal.getSelectedComponent()
+        instanceof PanelAlquileres panel) {
+
+    panel.nuevoAlquiler();
 }
+actualizarTodo();
     }//GEN-LAST:event_jMenuItem3ActionPerformed
 
     private void jMenuItem4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem4ActionPerformed
-                if (TabbedPanePrincipal.getSelectedComponent()
+             if (TabbedPanePrincipal.getSelectedComponent()
         instanceof PanelPeliculas panel) {
 
     panel.editarPelicula();
+
+} else if (TabbedPanePrincipal.getSelectedComponent()
+        instanceof PanelSocios panel) {
+
+    panel.editarSocio();
 }
+actualizarTodo();
     }//GEN-LAST:event_jMenuItem4ActionPerformed
 
     private void jMenuItem5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem5ActionPerformed
-        if (TabbedPanePrincipal.getSelectedComponent()
+       if (TabbedPanePrincipal.getSelectedComponent()
         instanceof PanelPeliculas panel) {
 
     panel.eliminarPelicula();
+
+} else if (TabbedPanePrincipal.getSelectedComponent()
+        instanceof PanelSocios panel) {
+
+    panel.eliminarSocio();
 }
+       actualizarTodo();
     }//GEN-LAST:event_jMenuItem5ActionPerformed
+
+    private void jMenuItem6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem6ActionPerformed
+        DialogoCatalogos dialogo = new DialogoCatalogos(this, true);
+
+    dialogo.setLocationRelativeTo(this);
+    dialogo.setVisible(true);
+
+    for (java.awt.Component componente :
+        TabbedPanePrincipal.getComponents()) {
+
+    if (componente instanceof PanelPeliculas panel) {
+        panel.recargar();
+    }
+}
+    }//GEN-LAST:event_jMenuItem6ActionPerformed
+
+    private void jMenuItem7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem7ActionPerformed
+        FlatLightLaf.setup();
+        FlatLaf.updateUI();
+    }//GEN-LAST:event_jMenuItem7ActionPerformed
+
+    private void jMenuItem8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem8ActionPerformed
+        FlatDarkLaf.setup();
+        FlatLaf.updateUI();
+    }//GEN-LAST:event_jMenuItem8ActionPerformed
+
+    private void jMenuItem1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem1ActionPerformed
+        JTable tabla;
+
+if (TabbedPanePrincipal.getSelectedComponent()
+        instanceof PanelPeliculas panel) {
+
+    tabla = panel.getTablaPrincipal();
+
+} else if (TabbedPanePrincipal.getSelectedComponent()
+        instanceof PanelSocios panel) {
+
+    tabla = panel.getTablaPrincipal();
+
+} else if (TabbedPanePrincipal.getSelectedComponent()
+        instanceof PanelAlquileres panel) {
+
+    tabla = panel.getTablaPrincipal();
+
+} else {
+    return;
+}
+
+JFileChooser selector = new JFileChooser();
+
+selector.setDialogTitle("Exportar CSV");
+
+selector.setFileFilter(
+    new FileNameExtensionFilter("Archivos CSV", "csv")
+);
+
+selector.setAcceptAllFileFilterUsed(false);
+
+selector.setSelectedFile(new File("retrovid.csv"));
+
+if (selector.showSaveDialog(this)
+        != JFileChooser.APPROVE_OPTION) {
+    return;
+}
+
+File archivo = selector.getSelectedFile();
+
+if (!archivo.getName().toLowerCase().endsWith(".csv")) {
+    archivo = new File(archivo.getAbsolutePath() + ".csv");
+}
+
+if (archivo.exists() && JOptionPane.showConfirmDialog(
+        this, "¿Quieres sobrescribir el archivo?",
+        "Confirmar", JOptionPane.YES_NO_OPTION
+    ) != JOptionPane.YES_OPTION) {
+    return;
+}
+
+StringBuilder csv = new StringBuilder();
+
+for (int c = 0; c < tabla.getColumnCount(); c++) {
+
+    if (c > 0) {
+        csv.append(",");
+    }
+
+    csv.append(escaparCSV(tabla.getColumnName(c)));
+}
+
+csv.append("\r\n");
+
+for (int f = 0; f < tabla.getRowCount(); f++) {
+
+    for (int c = 0; c < tabla.getColumnCount(); c++) {
+
+        if (c > 0) {
+            csv.append(",");
+        }
+
+        Object valor = tabla.getValueAt(f, c);
+
+        csv.append(escaparCSV(valor));
+    }
+
+    csv.append("\r\n");
+}
+
+final File destino = archivo;
+final String contenido = csv.toString();
+
+jMenuItem1.setEnabled(false);
+
+SwingWorker<Void, Void> trabajador =
+        new SwingWorker<Void, Void>() {
+
+    @Override
+    protected Void doInBackground() throws Exception {
+
+        Files.writeString(destino.toPath(), contenido);
+
+        return null;
+    }
+
+    @Override
+    protected void done() {
+
+        jMenuItem1.setEnabled(true);
+
+        try {
+            get();
+
+            JOptionPane.showMessageDialog(
+                VentanaPrincipal.this,
+                "CSV exportado correctamente"
+            );
+
+        } catch (Exception e) {
+
+            JOptionPane.showMessageDialog(
+                VentanaPrincipal.this,
+                "No se ha podido exportar el archivo"
+            );
+        }
+    }
+};
+
+trabajador.execute();
+    }//GEN-LAST:event_jMenuItem1ActionPerformed
+
+    private void jMenuItem2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem2ActionPerformed
+        int respuesta = JOptionPane.showConfirmDialog(
+    this,
+    "¿Quieres salir de RetroVid?",
+    "Salir",
+    JOptionPane.YES_NO_OPTION);
+
+if (respuesta == JOptionPane.YES_OPTION) {
+    System.exit(0);
+}
+    }//GEN-LAST:event_jMenuItem2ActionPerformed
+
+    private void jMenuItem9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem9ActionPerformed
+        JOptionPane.showMessageDialog(
+    this,
+    "RetroVid\n"
+    + "Versión 1.0.0\n\n"
+    + "Gestión de un videoclub retro\n\n"
+    + "Desarrollado por Marcos y Daniel\n"
+    + "2º DAM - Izquierdo FP",
+    "Acerca de RetroVid",
+    JOptionPane.INFORMATION_MESSAGE);
+    }//GEN-LAST:event_jMenuItem9ActionPerformed
 
     /**
      * @param args the command line arguments

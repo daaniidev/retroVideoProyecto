@@ -4,6 +4,17 @@
  */
 package es.izquierdofp.retrovid.vista;
 
+
+import es.izquierdofp.retrovid.datos.AlquilerDAO;
+import es.izquierdofp.retrovid.datos.SocioDAO;
+import es.izquierdofp.retrovid.datos.PeliculaDAO;
+import es.izquierdofp.retrovid.modelo.Alquiler;
+import es.izquierdofp.retrovid.modelo.Socio;
+import es.izquierdofp.retrovid.modelo.Pelicula;
+import java.util.List;
+import java.util.ArrayList;
+import java.time.LocalDate;
+import javax.swing.JOptionPane;
 /**
  *
  * @author shrek
@@ -15,14 +26,55 @@ public class DialogoAlquiler extends javax.swing.JDialog {
     /**
      * Creates new form DialogoAlquiler
      */
-    public DialogoAlquiler(java.awt.Frame parent, boolean modal) {
-        super(parent, modal);
-        initComponents();
-        txtFechaAlquiler.setText(java.time.LocalDate.now().toString());
+    
+    private List<Socio> socios;
+    private List<Pelicula> peliculas;
+    private boolean guardado = false;
 
-txtFechaPrevista.setText(
-    java.time.LocalDate.now().plusDays(3).toString());
+    public DialogoAlquiler(java.awt.Frame parent, boolean modal) {
+    super(parent, modal);
+    initComponents();
+
+    txtFechaAlquiler.setText(LocalDate.now().toString());
+
+    txtFechaPrevista.setText(
+        LocalDate.now().plusDays(3).toString()
+    );
+
+    cargarDatos();
+}
+    
+    public boolean isGuardado() {
+    return guardado;
+}
+
+private void cargarDatos() {
+
+    socios = new SocioDAO().listar();
+    peliculas = new ArrayList<>();
+
+    List<Alquiler> alquileres = new AlquilerDAO().listar();
+
+    cmbSocio.removeAllItems();
+    cmbPelicula.removeAllItems();
+
+    for (Socio s : socios) {
+        cmbSocio.addItem(s.getNombre());
     }
+
+    for (Pelicula p : new PeliculaDAO().listar()) {
+
+        long ocupadas = alquileres.stream()
+            .filter(a -> a.getPeliculaId() == p.getId()
+                && a.getFechaDevolucion() == null)
+            .count();
+
+        if (p.getCopias() > ocupadas) {
+            peliculas.add(p);
+            cmbPelicula.addItem(p.getTitulo());
+        }
+    }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -125,35 +177,90 @@ txtFechaPrevista.setText(
     }//GEN-LAST:event_btnCancelarActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-        if (cmbSocio.getSelectedIndex() == -1) {
-    javax.swing.JOptionPane.showMessageDialog(
-        this, "Debes seleccionar un socio");
+       if (cmbSocio.getSelectedIndex() == -1) {
+    JOptionPane.showMessageDialog(
+        this, "Debes seleccionar un socio"
+    );
     return;
 }
 
 if (cmbPelicula.getSelectedIndex() == -1) {
-    javax.swing.JOptionPane.showMessageDialog(
-        this, "Debes seleccionar una película");
+    JOptionPane.showMessageDialog(
+        this, "Debes seleccionar una película disponible"
+    );
     return;
 }
 
-try {
-    java.time.LocalDate fechaAlquiler =
-        java.time.LocalDate.parse(txtFechaAlquiler.getText().trim());
+LocalDate fechaAlquiler;
+LocalDate fechaPrevista;
 
-    java.time.LocalDate fechaPrevista =
-        java.time.LocalDate.parse(txtFechaPrevista.getText().trim());
+try {
+    fechaAlquiler = LocalDate.parse(
+        txtFechaAlquiler.getText().trim()
+    );
+
+    fechaPrevista = LocalDate.parse(
+        txtFechaPrevista.getText().trim()
+    );
 
     if (fechaPrevista.isBefore(fechaAlquiler)) {
-        javax.swing.JOptionPane.showMessageDialog(
-            this, "La fecha prevista no puede ser anterior a la de alquiler");
+        JOptionPane.showMessageDialog(
+            this, "La fecha prevista no puede ser anterior a la de alquiler"
+        );
         return;
     }
 
 } catch (java.time.format.DateTimeParseException e) {
-    javax.swing.JOptionPane.showMessageDialog(
-        this, "Introduce fechas válidas en formato AAAA-MM-DD");
+    JOptionPane.showMessageDialog(
+        this, "Introduce fechas válidas en formato AAAA-MM-DD"
+    );
     return;
+}
+
+Socio socio = socios.get(cmbSocio.getSelectedIndex());
+
+Pelicula pelicula = peliculas.get(
+    cmbPelicula.getSelectedIndex()
+);
+
+AlquilerDAO dao = new AlquilerDAO();
+
+long activos = dao.listarPorSocio(socio.getId())
+    .stream()
+    .filter(a -> a.getFechaDevolucion() == null)
+    .count();
+
+int limite = socio.isVip() ? 5 : 3;
+
+if (activos >= limite) {
+    JOptionPane.showMessageDialog(
+        this, "El socio ha alcanzado su límite de alquileres: " + limite
+    );
+    return;
+}
+
+Alquiler alquiler = new Alquiler(
+    socio.getId(),
+    pelicula.getId(),
+    fechaAlquiler.toString(),
+    fechaPrevista.toString(),
+    null
+);
+
+if (dao.insertar(alquiler) > 0) {
+
+    guardado = true;
+
+    JOptionPane.showMessageDialog(
+        this, "Alquiler registrado correctamente"
+    );
+
+    dispose();
+
+} else {
+    JOptionPane.showMessageDialog(
+        this, "No se ha podido registrar el alquiler. Revisa la disponibilidad."
+    );
 }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
